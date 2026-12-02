@@ -1,0 +1,9 @@
+requests
+pandas
+openpyxl
+smolagents[litellm]
+ddgs
+markdownify
+youtube-transcript-api
+faster-whisper
+Pillow
