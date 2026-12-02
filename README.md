@@ -7,7 +7,13 @@ Final-assignment agent for the [Hugging Face Agents Course](https://huggingface.
 - **Tools:** DuckDuckGo web search, webpage reader, Wikipedia search/page, YouTube transcript,
   task-file download, text/Excel reader, Whisper (faster-whisper) audio transcription, image input
 
-## Run
+## Run (macOS one-liner)
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/fullypigchan/hf-agents-course-gaia-agent/main/run_mac.sh) --redo
+```
+
+## Run (manual)
 
 ```bash
 python -m venv .venv
@@ -21,6 +27,7 @@ python run.py              # answer the 20 questions and submit
 python run.py --no-submit  # answer only (saved to answers.json)
 python run.py --submit-only
 python run.py --retry-empty
+python run.py --redo       # ignore cache, answer everything again
 ```
 
 Answers are cached in `answers.json`, so a re-run only works on missing answers.
