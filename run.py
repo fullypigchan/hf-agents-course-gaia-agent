@@ -5,6 +5,7 @@ Usage:
     python run.py --no-submit     # answer only (answers are cached in answers.json)
     python run.py --submit-only   # submit what is already in answers.json
     python run.py --retry-empty   # re-run questions whose cached answer is empty
+    python run.py --redo          # ignore the cache and answer every question again
 
 Environment variables:
     OPENAI_API_KEY   (or GEMINI_API_KEY / HF_TOKEN)
@@ -38,10 +39,10 @@ def save_cache(cache):
         json.dump(cache, f, ensure_ascii=False, indent=2)
 
 
-def answer_all(retry_empty: bool):
+def answer_all(retry_empty: bool, redo: bool = False):
     questions = requests.get(f"{DEFAULT_API_URL}/questions", timeout=30).json()
     print(f"Fetched {len(questions)} questions.")
-    cache = load_cache()
+    cache = {} if redo else load_cache()
     agent = GaiaAgent()
     for i, q in enumerate(questions, 1):
         tid = q["task_id"]
@@ -76,11 +77,12 @@ if __name__ == "__main__":
     ap.add_argument("--no-submit", action="store_true")
     ap.add_argument("--submit-only", action="store_true")
     ap.add_argument("--retry-empty", action="store_true")
+    ap.add_argument("--redo", action="store_true")
     args = ap.parse_args()
 
     if args.submit_only:
         submit(load_cache())
     else:
-        _, cache = answer_all(args.retry_empty)
+        _, cache = answer_all(args.retry_empty, args.redo)
         if not args.no_submit:
             submit(cache)
