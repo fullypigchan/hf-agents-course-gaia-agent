@@ -50,5 +50,12 @@ if [ -z "$OPENAI_API_KEY" ]; then
   export OPENAI_API_KEY
 fi
 
+# Optional: HF token so attachments can be fetched from the GAIA dataset
+if [ -z "$HF_TOKEN" ]; then
+  read -r -s -p "🤗 Hugging Face 토큰을 붙여넣고 Enter (없으면 그냥 Enter): " HF_TOKEN
+  echo
+  if [ -n "$HF_TOKEN" ]; then export HF_TOKEN; fi
+fi
+
 # 5) Run + submit
 python run.py "$@"
