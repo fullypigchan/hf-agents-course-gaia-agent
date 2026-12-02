@@ -58,6 +58,11 @@ def download_task_file(task_id: str, file_name: str) -> str:
             f"2023/validation/{os.path.basename(file_name)}"
         )
         r = requests.get(gaia_url, headers={"Authorization": f"Bearer {os.getenv('HF_TOKEN')}"}, timeout=60)
+    if r.status_code == 404:
+        raise FileNotFoundError(
+            "Attachment not available from the course API. Set HF_TOKEN (with access to "
+            "gaia-benchmark/GAIA) so the file can be downloaded from the GAIA dataset."
+        )
     r.raise_for_status()
     suffix = os.path.splitext(file_name)[1] or ""
     path = os.path.join(tempfile.gettempdir(), f"{task_id}{suffix}")
@@ -168,13 +173,28 @@ def wikipedia_search(query: str) -> str:
 # =====================================================================
 
 SYSTEM_HINT = """You are a general AI assistant solving a GAIA benchmark question.
-Work step by step, use the tools, verify facts from reliable sources (Wikipedia, official pages).
-When you are done, call final_answer with ONLY the answer, nothing else:
-- a number (no commas, no units unless asked), or
-- as few words as possible (no articles, no abbreviations unless asked), or
-- a comma separated list following the rules above.
-Never include the words "FINAL ANSWER" or any explanation in the final answer.
-Follow any formatting instruction in the question exactly (ordering, separators, decimals, notation)."""
+Answers are graded by EXACT MATCH, so correctness AND format both matter.
+
+How to work:
+1. Plan first: list the facts you need and where to find them.
+2. Never guess. Every fact in your answer must come from a source you actually opened in this run
+   (visit_webpage on the exact page, wikipedia_page, a downloaded file, a transcript).
+   Search snippets alone are not enough: open the page and read the relevant part.
+3. If the question names a specific document/page (a textbook section, an article, a paper),
+   find and open that exact page, then quote the line that contains the answer in your reasoning.
+4. For classification questions, go through EVERY item one by one and justify each decision
+   before building the final list.
+5. If a required file cannot be downloaded, say so in your reasoning but still try other sources.
+6. Before final_answer, re-read the question and check: units, ordering, rounding, separators,
+   singular/plural and capitalization requested.
+
+Final answer format (call final_answer with ONLY the answer, nothing else):
+- a number: digits only, no thousands separators, no units unless asked;
+- a string: as few words as possible, no articles; keep the original spelling and capitalization
+  used by the source (e.g. a quoted word keeps its capital letter);
+- a list: follow exactly the format shown in the question (e.g. "Pitcher Before, Pitcher After"
+  means "Name, Name" with a space after the comma); if no format is shown, use ", " between items.
+Never include "FINAL ANSWER", explanations or surrounding quotes."""
 
 
 def build_model():
@@ -216,7 +236,7 @@ class GaiaAgent:
                 "pandas", "numpy", "re", "json", "math", "datetime",
                 "collections", "itertools", "statistics", "unicodedata", "openpyxl",
             ],
-            max_steps=12,
+            max_steps=15,
             verbosity_level=1,
         )
         print("GaiaAgent initialized.")
